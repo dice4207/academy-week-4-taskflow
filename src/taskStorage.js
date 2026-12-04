@@ -1,10 +1,27 @@
+﻿function isTask(task) {
+  return task !== null && typeof task === 'object'
+    && typeof task.id === 'string' && task.id.trim().length > 0
+    && typeof task.title === 'string' && task.title.trim().length > 0
+    && (task.status === 'todo' || task.status === 'done');
+}
+
 export function loadTasks(storage, key, fallback) {
-  // TODO: Read and parse a saved array. Validate IDs, titles and statuses.
-  // Return fallback for missing, invalid, or unreadable data.
-  return fallback;
+  try {
+    const saved = storage.getItem(key);
+    if (saved === null) return fallback;
+
+    const tasks = JSON.parse(saved);
+    return Array.isArray(tasks) && tasks.every(isTask) ? tasks : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 export function saveTasks(storage, key, tasks) {
-  // TODO: Serialize the tasks. Return true on success or false on a storage error.
-  return false;
+  try {
+    storage.setItem(key, JSON.stringify(tasks));
+    return true;
+  } catch {
+    return false;
+  }
 }
